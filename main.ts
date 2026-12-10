@@ -26,6 +26,20 @@ for (const required of ["production database", "backup", "restore", "never"]) {
   }
 }
 
+// The scare is built from three beats in a fixed order: the drop,
+// the reassuring green dashboard, and the restore that was never
+// tested. Guard that order so a later edit cannot soften the
+// payoff by moving "never" away from the end of the sentence.
+const dropAt = story.indexOf("dropped the production database");
+const greenAt = story.indexOf("glowed green");
+const neverAt = story.indexOf("never.");
+if (!(dropAt >= 0 && dropAt < greenAt && greenAt < neverAt)) {
+  throw new Error("story beats out of order: drop, green, never");
+}
+if (!story.endsWith("never.")) {
+  throw new Error("story must end on the word never");
+}
+
 const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(join(outputDir, "entry.txt"), story + "\n", "utf8");
